@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+appsettings.Development.json
+*.env
+.env
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Editores e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Arquivos locais de IA (não versionar)
+CLAUDE.md
