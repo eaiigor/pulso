@@ -1,0 +1,56 @@
+<section class="cabecalho-pagina">
+  <div>
+    <h1>Faturamento</h1>
+    <p class="texto-apagado">Guias de consulta TISS 4.03.00, geradas ao finalizar cada atendimento de convênio.</p>
+  </div>
+  @if (guias()?.length) {
+    <div class="resumo card">
+      <span>{{ guias()!.length }} {{ guias()!.length === 1 ? 'guia' : 'guias' }}</span>
+      <strong>{{ total() | currency: 'BRL' }}</strong>
+    </div>
+  }
+</section>
+
+@if (erro()) {
+  <p class="erro-carga">{{ erro() }}</p>
+} @else if (guias() === null) {
+  @for (n of [1, 2, 3]; track n) {
+    <span class="skeleton" style="height: 3.2rem; margin-bottom: 0.5rem"></span>
+  }
+} @else if (guias()!.length === 0) {
+  <div class="card vazio-pagina">
+    <p>Nenhuma guia gerada ainda.</p>
+    <small>Quando o profissional finaliza o atendimento de um paciente de convênio, a guia aparece aqui.</small>
+  </div>
+} @else {
+  <div class="card tabela">
+    <div class="linha linha--titulo">
+      <span>Nº</span><span>Atendimento</span><span>Paciente</span><span>Convênio</span><span>Valor</span><span></span>
+    </div>
+    @for (g of guias(); track g.id) {
+      <div class="linha" animate.enter="item-entra">
+        <span class="numero">{{ g.numero }}</span>
+        <span>{{ g.dataAtendimento | date: 'dd/MM/yyyy' }}</span>
+        <span class="paciente">{{ g.paciente }}<small>{{ g.profissional }}</small></span>
+        <span><span class="etiqueta">{{ g.convenio }}</span></span>
+        <span class="valor">{{ g.valor | currency: 'BRL' }}</span>
+        <span class="acoes">
+          <button class="chip" type="button" (click)="verXml(g)">Ver XML</button>
+          <button class="chip" type="button" (click)="baixar(g)">Baixar</button>
+        </span>
+      </div>
+    }
+  </div>
+}
+
+<app-janela [titulo]="'Guia TISS nº ' + (vendo()?.numero ?? '')" [aberta]="vendo() !== null" (fechar)="vendo.set(null)">
+  @if (xml()) {
+    <pre class="xml">{{ xml() }}</pre>
+  } @else {
+    <span class="skeleton" style="height: 14rem"></span>
+  }
+  <div class="janela__acoes">
+    <button class="btn btn--fantasma" type="button" (click)="vendo.set(null)">Fechar</button>
+    <button class="btn btn--cheio" type="button" (click)="baixar(vendo()!)">Baixar XML</button>
+  </div>
+</app-janela>

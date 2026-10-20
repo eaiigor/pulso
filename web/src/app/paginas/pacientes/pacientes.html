@@ -1,0 +1,50 @@
+<section class="cabecalho-pagina">
+  <div>
+    <h1>Pacientes</h1>
+    <p class="texto-apagado">Busque pelo nome ou pelo CPF.</p>
+  </div>
+  @if (auth.podeAgendar()) {
+    <button class="btn btn--cheio" type="button" (click)="editando.set('')">Novo paciente</button>
+  }
+</section>
+
+<label class="busca">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  <input
+    type="search"
+    placeholder="Nome ou CPF"
+    aria-label="Buscar paciente"
+    [(ngModel)]="busca"
+    (ngModelChange)="aoDigitar()"
+  />
+</label>
+
+@if (erro()) {
+  <p class="erro-carga">{{ erro() }}</p>
+} @else if (carregando() && pacientes().length === 0) {
+  <div class="lista">
+    @for (n of [1, 2, 3, 4]; track n) {
+      <div class="card linha"><span class="skeleton" style="width: 60%; height: 1rem"></span></div>
+    }
+  </div>
+} @else if (pacientes().length === 0) {
+  <div class="card vazio-pagina">
+    <p>Nenhum paciente encontrado.</p>
+    @if (busca) {
+      <small>Confira a busca ou cadastre um novo paciente.</small>
+    }
+  </div>
+} @else {
+  <div class="lista" [class.lista--carregando]="carregando()">
+    @for (p of pacientes(); track p.id) {
+      <button class="card linha" type="button" animate.enter="item-entra" (click)="editando.set(p.id)">
+        <span class="linha__nome">{{ p.nome }}</span>
+        <span class="linha__info">{{ p.cpf }}</span>
+        <span class="linha__info">{{ idade(p.dataNascimento) }} anos</span>
+        <span class="etiqueta">{{ p.convenio }}</span>
+      </button>
+    }
+  </div>
+}
+
+<app-paciente-form [pacienteId]="editando()" (fechar)="editando.set(null)" (salvo)="aoSalvar()" />

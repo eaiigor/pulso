@@ -1,0 +1,96 @@
+.data-titulo::first-letter { text-transform: uppercase; }
+
+.navegacao-dia {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  svg { stroke-width: 2.2; }
+}
+
+.seletor-data {
+  margin-left: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.profissionais {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.profissional {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease);
+
+  &:hover { border-color: var(--accent); }
+  &--ativo { border-color: var(--accent); background: var(--accent-soft); }
+}
+
+.profissional__nome { font-weight: 600; font-size: 0.92rem; }
+.profissional__esp { color: var(--muted); font-size: 0.78rem; }
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.5rem;
+  transition: opacity var(--dur) var(--ease);
+
+  &--carregando { opacity: 0.6; }
+}
+
+.horario {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.4rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease),
+    transform var(--dur-rapida) var(--ease);
+
+  &:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  &:active:not(:disabled) { transform: scale(0.98); }
+  &:disabled { cursor: default; }
+
+  &--ocupado {
+    border-style: solid;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  &--passou { opacity: 0.45; }
+}
+
+.horario__hora { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.horario__paciente { flex: 1; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.horario__livre { flex: 1; color: var(--muted); font-size: 0.9rem; }
+
+.horario__marcar {
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity var(--dur-rapida) var(--ease);
+
+  .horario:hover &,
+  .horario:focus-visible & { opacity: 1; }
+}

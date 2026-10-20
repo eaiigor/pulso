@@ -1,0 +1,49 @@
+<app-janela [titulo]="'Marcar consulta · ' + (horario()?.hora ?? '')" [aberta]="horario() !== null" (fechar)="fechar.emit()">
+  @if (escolhido(); as p) {
+    <div class="escolhido" animate.enter="item-entra">
+      <div>
+        <strong>{{ p.nome }}</strong>
+        <span class="texto-apagado">{{ p.cpf }} · {{ p.convenio }}</span>
+      </div>
+      <button class="btn btn--fantasma" type="button" (click)="escolhido.set(null)">Trocar</button>
+    </div>
+
+    <label class="campo">
+      <span>Observação <small class="texto-apagado">(opcional)</small></span>
+      <textarea name="observacao" rows="2" [(ngModel)]="observacao" placeholder="Ex.: retorno, primeira consulta..."></textarea>
+    </label>
+  } @else {
+    <label class="campo">
+      <span>Paciente</span>
+      <input
+        name="busca"
+        placeholder="Digite o nome ou o CPF"
+        autocomplete="off"
+        [(ngModel)]="busca"
+        (ngModelChange)="aoDigitar()"
+      />
+    </label>
+
+    <div class="resultados">
+      @for (p of resultados(); track p.id) {
+        <button class="resultado" type="button" (click)="escolhido.set(p)">
+          <span>{{ p.nome }}</span>
+          <small class="texto-apagado">{{ p.convenio }}</small>
+        </button>
+      } @empty {
+        <p class="texto-apagado">Nenhum paciente encontrado. Cadastre em Pacientes.</p>
+      }
+    </div>
+  }
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+
+  <div class="janela__acoes">
+    <button class="btn btn--fantasma" type="button" (click)="fechar.emit()">Cancelar</button>
+    <button class="btn btn--cheio" type="button" [disabled]="!escolhido() || salvando()" (click)="confirmar()">
+      {{ salvando() ? 'Marcando...' : 'Marcar consulta' }}
+    </button>
+  </div>
+</app-janela>

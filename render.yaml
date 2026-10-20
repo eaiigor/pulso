@@ -1,0 +1,29 @@
+# Configuração da API no Render (plano gratuito). O Render lê este arquivo em "New > Blueprint".
+# A conexão com o banco (Neon) não fica aqui: o Render pede para colar na hora de criar.
+services:
+  - type: web
+    name: pulso-api
+    runtime: docker
+    plan: free
+    region: virginia            # mesma região do banco no Neon (us-east-1), para as consultas serem rápidas
+    branch: main
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_HTTP_PORTS   # porta em que a API escuta dentro do Render
+        value: "10000"
+      - key: PORT
+        value: "10000"
+      - key: ConnectionStrings__Pulso
+        sync: false                  # colar a URL do Neon no painel do Render
+      - key: Cors__Origens__0
+        value: https://pulso.igorlima.dev
+      - key: Cors__Origens__1
+        sync: false                  # endereço .vercel.app do front, depois que a Vercel criar
+      - key: Demo__Senha
+        value: Pulso@demo1           # senha dos acessos de demonstração (dados fictícios)

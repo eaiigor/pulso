@@ -1,0 +1,66 @@
+<app-janela [titulo]="'Consulta · ' + (consulta()?.hora ?? '')" [aberta]="consulta() !== null" (fechar)="fechar.emit()">
+  @if (consulta(); as c) {
+    <dl class="detalhes">
+      <div><dt>Paciente</dt><dd>{{ c.paciente }}</dd></div>
+      <div><dt>Convênio</dt><dd>{{ c.convenio }}</dd></div>
+      <div><dt>Profissional</dt><dd>{{ c.profissional }}</dd></div>
+      <div><dt>Quando</dt><dd>{{ paraDate(c.inicio.slice(0, 10)) | date: "d 'de' MMMM" }}, {{ c.hora }}</dd></div>
+      @if (c.status !== 'Marcado') {
+        <div>
+          <dt>Situação</dt>
+          <dd><span class="status status--{{ c.status }}">{{ nomesStatus[c.status] }}</span></dd>
+        </div>
+      }
+      @if (c.observacao) {
+        <div class="detalhes__largo"><dt>Observação</dt><dd>{{ c.observacao }}</dd></div>
+      }
+    </dl>
+
+    @switch (modo()) {
+      @case ('remarcar') {
+        <div class="bloco-acao" animate.enter="item-entra">
+          <label class="campo">
+            <span>Nova data</span>
+            <input type="date" [value]="novaData()" (change)="trocarData($any($event.target).value)" />
+          </label>
+          <div class="horarios-livres">
+            @for (h of livres(); track h.inicio) {
+              <button class="chip" type="button" [disabled]="salvando()" (click)="remarcar(h)">{{ h.hora }}</button>
+            } @empty {
+              <p class="texto-apagado">Nenhum horário livre nesse dia.</p>
+            }
+          </div>
+          <button class="btn btn--fantasma" type="button" (click)="modo.set('ver')">Voltar</button>
+        </div>
+      }
+      @case ('cancelar') {
+        <div class="bloco-acao bloco-acao--perigo" animate.enter="item-entra">
+          <p>Cancelar a consulta de <strong>{{ c.paciente }}</strong> às {{ c.hora }}? O horário volta a ficar livre.</p>
+          <div class="janela__acoes">
+            <button class="btn btn--fantasma" type="button" (click)="modo.set('ver')">Voltar</button>
+            <button class="btn btn--perigo" type="button" [disabled]="salvando()" (click)="cancelar()">
+              {{ salvando() ? 'Cancelando...' : 'Cancelar consulta' }}
+            </button>
+          </div>
+        </div>
+      }
+      @default {
+        @if (auth.podeAgendar() && (podeMudar() || podeCheckin())) {
+          <div class="janela__acoes">
+            @if (podeMudar()) {
+              <button class="btn btn--fantasma" type="button" (click)="modo.set('cancelar')">Cancelar consulta</button>
+              <button class="btn btn--fantasma" type="button" (click)="abrirRemarcar()">Remarcar</button>
+            }
+            @if (podeCheckin()) {
+              <button class="btn btn--cheio" type="button" [disabled]="salvando()" (click)="checkin()">Paciente chegou</button>
+            }
+          </div>
+        }
+      }
+    }
+
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+  }
+</app-janela>

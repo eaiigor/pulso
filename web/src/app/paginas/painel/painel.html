@@ -1,0 +1,47 @@
+<div class="painel">
+  <header class="painel__topo">
+    <div class="painel__marca"><app-logo /> Pulso</div>
+    <div class="painel__relogio">
+      <span>{{ agora() | date: 'HH:mm' }}</span>
+      <small>{{ agora() | date: "EEEE, d 'de' MMMM" }}</small>
+    </div>
+  </header>
+
+  <main class="painel__principal">
+    @if (dados().atual; as c) {
+      <!-- O @for com o contador recria o cartão a cada chamada nova, para a animação de destaque rodar de novo. -->
+      @for (n of [destaque()]; track n) {
+        <section class="chamada" [class.chamada--nova]="destaque() > 0">
+          <p class="chamada__rotulo">Chamando agora</p>
+          <p class="chamada__nome">{{ c.paciente }}</p>
+          <p class="chamada__sala">{{ c.sala }}</p>
+          <p class="chamada__profissional">{{ c.profissional }}</p>
+        </section>
+      }
+    } @else {
+      <section class="chamada chamada--vazia">
+        <p class="chamada__rotulo">Aguarde ser chamado</p>
+        <p class="chamada__sala">Bem-vindo(a)</p>
+      </section>
+    }
+
+    <aside class="anteriores">
+      <h2>Últimas chamadas</h2>
+      @for (c of dados().anteriores; track c.hora + c.paciente) {
+        <div class="anterior" animate.enter="item-entra">
+          <span class="anterior__nome">{{ c.paciente }}</span>
+          <span class="anterior__sala">{{ c.sala }}</span>
+          <span class="anterior__hora">{{ c.hora }}</span>
+        </div>
+      } @empty {
+        <p class="anteriores__vazio">Nenhuma chamada ainda hoje.</p>
+      }
+    </aside>
+  </main>
+
+  <svg class="painel__ecg" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 48 H560 l10 0 l8 -9 l8 9 l10 0 l6 16 l9 -58 l9 70 l8 -28 l14 0 l9 -11 l11 11 H1200" />
+  </svg>
+
+  <span class="painel__conexao" [class.painel__conexao--on]="tempoReal.conectado()"></span>
+</div>

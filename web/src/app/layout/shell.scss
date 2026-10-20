@@ -1,0 +1,151 @@
+:host {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lateral {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 1.25rem 0.85rem;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+
+  > .marca { padding: 0.2rem 0.6rem; }
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease);
+
+    &:hover { color: var(--ink); background: var(--accent-soft); }
+    &.ativo { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  }
+
+  svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.menu__externo { margin-top: 0.75rem; }
+
+.lateral__rodape {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.lateral__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.usuario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  line-height: 1.2;
+}
+
+.usuario__nome { font-weight: 600; font-size: 0.92rem; }
+.usuario__perfil { font-size: 0.78rem; color: var(--muted); }
+
+.conteudo {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 4rem;
+}
+
+// Só existem no celular
+.barra-celular,
+.fundo { display: none; }
+
+@media (max-width: 900px) {
+  :host { display: block; }
+
+  .barra-celular {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur) var(--ease);
+
+    &.visivel { opacity: 1; pointer-events: auto; }
+  }
+
+  // Gaveta que desliza da esquerda
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(17rem, 85vw);
+    box-shadow: var(--shadow);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+
+    &.aberta {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--dur) var(--ease);
+    }
+  }
+
+  .conteudo { padding: 1.5rem 1rem 3rem; }
+}

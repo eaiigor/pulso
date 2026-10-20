@@ -1,0 +1,87 @@
+<app-janela
+  [titulo]="novo() ? 'Novo paciente' : auth.podeAgendar() ? 'Editar paciente' : 'Paciente'"
+  [aberta]="pacienteId() !== null"
+  (fechar)="fechar.emit()"
+>
+  @if (carregando()) {
+    <div class="formulario-grade">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <span class="skeleton" style="height: 2.6rem"></span>
+      }
+    </div>
+  } @else {
+    <form (ngSubmit)="salvar()" novalidate>
+      <fieldset class="formulario-grade" [disabled]="!auth.podeAgendar() || salvando()">
+        <label class="campo campo--largo">
+          <span>Nome completo</span>
+          <input name="nome" autocomplete="off" [ngModel]="dados().nome" (ngModelChange)="alterar('nome', $event)" />
+        </label>
+
+        <label class="campo">
+          <span>CPF</span>
+          <input
+            name="cpf"
+            inputmode="numeric"
+            placeholder="000.000.000-00"
+            [ngModel]="dados().cpf"
+            (ngModelChange)="alterar('cpf', mascaraCpf($event))"
+          />
+        </label>
+
+        <label class="campo">
+          <span>Data de nascimento</span>
+          <input name="nascimento" type="date" [ngModel]="dados().dataNascimento" (ngModelChange)="alterar('dataNascimento', $event)" />
+        </label>
+
+        <label class="campo">
+          <span>Telefone</span>
+          <input
+            name="telefone"
+            inputmode="tel"
+            placeholder="(11) 98765-4321"
+            [ngModel]="dados().telefone"
+            (ngModelChange)="alterar('telefone', mascaraTelefone($event))"
+          />
+        </label>
+
+        <label class="campo">
+          <span>E-mail <small class="texto-apagado">(opcional)</small></span>
+          <input name="email" type="email" [ngModel]="dados().email" (ngModelChange)="alterar('email', $event)" />
+        </label>
+
+        <label class="campo campo--largo">
+          <span>Convênio</span>
+          <select name="convenio" [ngModel]="dados().convenioId" (ngModelChange)="alterar('convenioId', $event)">
+            @for (c of convenios(); track c.id) {
+              <option [value]="c.id">{{ c.nome }}</option>
+            }
+          </select>
+        </label>
+
+        @if (!particular()) {
+          <label class="campo" animate.enter="item-entra">
+            <span>Carteirinha</span>
+            <input name="carteirinha" [ngModel]="dados().carteirinha" (ngModelChange)="alterar('carteirinha', $event)" />
+          </label>
+          <label class="campo" animate.enter="item-entra">
+            <span>Plano</span>
+            <input name="plano" [ngModel]="dados().plano" (ngModelChange)="alterar('plano', $event)" />
+          </label>
+        }
+      </fieldset>
+
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+
+      @if (auth.podeAgendar()) {
+        <div class="janela__acoes">
+          <button class="btn btn--fantasma" type="button" (click)="fechar.emit()">Cancelar</button>
+          <button class="btn btn--cheio" type="submit" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        </div>
+      }
+    </form>
+  }
+</app-janela>

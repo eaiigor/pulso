@@ -1,0 +1,81 @@
+<section class="cabecalho-pagina">
+  <div>
+    <h1>Agenda</h1>
+    <p class="texto-apagado data-titulo">{{ paraDate(data()) | date: "EEEE, d 'de' MMMM" }}</p>
+  </div>
+
+  <div class="navegacao-dia">
+    <button class="btn-icone" type="button" aria-label="Dia anterior" (click)="irPara(-1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+    </button>
+    <button class="btn btn--fantasma" type="button" (click)="irPara('hoje')">Hoje</button>
+    <button class="btn-icone" type="button" aria-label="Próximo dia" (click)="irPara(1)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+    </button>
+    <input class="seletor-data" type="date" aria-label="Escolher data" [value]="data()" (change)="escolherData($any($event.target).value)" />
+  </div>
+</section>
+
+<div class="profissionais" role="tablist" aria-label="Profissional">
+  @for (p of profissionais(); track p.id) {
+    <button
+      class="profissional"
+      type="button"
+      role="tab"
+      [attr.aria-selected]="p.id === profissionalId()"
+      [class.profissional--ativo]="p.id === profissionalId()"
+      (click)="escolherProfissional(p.id)"
+    >
+      <span class="profissional__nome">{{ p.nome }}</span>
+      <span class="profissional__esp">{{ p.especialidade }}</span>
+    </button>
+  }
+</div>
+
+@if (erro()) {
+  <p class="erro-carga">{{ erro() }}</p>
+} @else if (horarios().length === 0) {
+  <div class="grade">
+    @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <span class="skeleton" style="height: 3.4rem"></span>
+    }
+  </div>
+} @else {
+  <div class="grade" [class.grade--carregando]="carregando()">
+    @for (h of visiveis(); track h.inicio) {
+      @if (h.agendamento; as a) {
+        <button class="horario horario--ocupado" type="button" animate.enter="item-entra" (click)="clicarHorario(h)">
+          <span class="horario__hora">{{ h.hora }}</span>
+          <span class="horario__paciente">{{ a.paciente }}</span>
+          @if (a.status === 'Marcado') {
+            <span class="etiqueta">{{ a.convenio }}</span>
+          } @else {
+            <span class="status status--{{ a.status }}">{{ nomesStatus[a.status] }}</span>
+          }
+        </button>
+      } @else {
+        <button
+          class="horario"
+          type="button"
+          [class.horario--passou]="h.passou"
+          [disabled]="h.passou || !auth.podeAgendar()"
+          (click)="clicarHorario(h)"
+        >
+          <span class="horario__hora">{{ h.hora }}</span>
+          <span class="horario__livre">{{ h.passou ? '—' : 'Livre' }}</span>
+          @if (!h.passou && auth.podeAgendar()) {
+            <span class="horario__marcar">+ Marcar</span>
+          }
+        </button>
+      }
+    } @empty {
+      <div class="card vazio-pagina">
+        <p>O expediente deste dia já terminou.</p>
+        <small>Use as setas para ver os próximos dias.</small>
+      </div>
+    }
+  </div>
+}
+
+<app-marcar-consulta [horario]="marcarEm()" [profissionalId]="profissionalId()" (fechar)="marcarEm.set(null)" (marcada)="aoMudarAgenda()" />
+<app-consulta-detalhe [consulta]="consultaAberta()" (fechar)="consultaAberta.set(null)" (alterada)="aoMudarAgenda()" />

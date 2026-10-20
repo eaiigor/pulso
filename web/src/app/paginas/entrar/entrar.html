@@ -1,0 +1,56 @@
+<div class="entrar">
+  <section class="apresentacao" aria-hidden="true">
+    <div class="apresentacao__marca">
+      <app-logo />
+      <span>Pulso</span>
+    </div>
+    <p class="apresentacao__frase">Da agenda à guia TISS, sem complicar o dia da recepção.</p>
+    <svg class="apresentacao__ecg" viewBox="0 0 600 80" preserveAspectRatio="none">
+      <path pathLength="1" d="M0 50 H330 l10 0 l7 -8 l7 8 l10 0 l6 14 l8 -52 l9 62 l7 -24 l12 0 l8 -9 l9 9 H600" />
+    </svg>
+  </section>
+
+  <section class="formulario">
+    <div class="card cartao">
+      <h1>Entrar</h1>
+      <p class="subtitulo">Use um dos acessos de demonstração ou o seu.</p>
+
+      @if (servidor.estado() === 'acordando') {
+        <p class="aviso" role="status">
+          <span class="aviso__ponto"></span>
+          Acordando o servidor. A versão gratuita dorme quando ninguém usa, leva uns segundinhos.
+        </p>
+      } @else if (servidor.estado() === 'fora') {
+        <p class="aviso aviso--erro" role="alert">O servidor não respondeu. Tente recarregar a página.</p>
+      }
+
+      <form (ngSubmit)="entrar()" novalidate>
+        <label class="campo">
+          <span>E-mail</span>
+          <input type="email" name="email" autocomplete="username" [(ngModel)]="email" />
+        </label>
+        <label class="campo">
+          <span>Senha</span>
+          <input type="password" name="senha" autocomplete="current-password" [(ngModel)]="senha" />
+        </label>
+
+        @if (erro()) {
+          <p class="erro" role="alert">{{ erro() }}</p>
+        }
+
+        <button class="btn btn--cheio" type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+
+      <div class="demos">
+        <span>Acessos de demonstração</span>
+        <div class="demos__lista">
+          @for (demo of demos; track demo.email) {
+            <button class="chip" type="button" (click)="usarDemo(demo.email)">{{ demo.perfil }}</button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

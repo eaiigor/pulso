@@ -1,0 +1,33 @@
+# Ambiente local.
+#   docker compose up -d                              -> só o Postgres (a API roda pelo dotnet run / F5)
+#   docker compose --profile api up -d --build        -> Postgres + API em container, em http://localhost:5080
+# A API em container usa a mesma porta do dotnet run, então só um dos dois pode estar ligado.
+services:
+  banco:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pulso
+      POSTGRES_USER: pulso
+      POSTGRES_PASSWORD: pulso
+    ports:
+      - "5432:5432"
+    volumes:
+      - pulso-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulso -d pulso"]
+      interval: 5s
+      retries: 10
+
+  api:
+    profiles: ["api"]
+    build: ./api
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Pulso: "Host=banco;Port=5432;Database=pulso;Username=pulso;Password=pulso"
+    ports:
+      - "5080:8080"
+
+volumes:
+  pulso-dados:

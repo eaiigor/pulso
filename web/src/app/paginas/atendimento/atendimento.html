@@ -1,0 +1,92 @@
+<section class="cabecalho-pagina">
+  <div>
+    <h1>Atendimento</h1>
+    <p class="texto-apagado">
+      Fila de hoje · {{ atendidos() }} {{ atendidos() === 1 ? 'atendido' : 'atendidos' }}
+      <span class="ao-vivo" [class.ao-vivo--on]="tempoReal.conectado()">
+        {{ tempoReal.conectado() ? 'ao vivo' : 'conectando...' }}
+      </span>
+    </p>
+  </div>
+  <a class="btn btn--fantasma" href="/painel" target="_blank" rel="noopener">Abrir painel da TV ↗</a>
+</section>
+
+<div class="filtro">
+  <button class="chip" type="button" [class.chip--ativo]="profissionalId() === ''" (click)="escolher('')">Todos</button>
+  @for (p of profissionais(); track p.id) {
+    <button class="chip" type="button" [class.chip--ativo]="profissionalId() === p.id" (click)="escolher(p.id)">{{ p.nome }}</button>
+  }
+</div>
+
+@if (erro()) {
+  <p class="erro-carga">{{ erro() }}</p>
+} @else if (consultas() === null) {
+  <div class="colunas">
+    @for (n of [1, 2, 3]; track n) {
+      <span class="skeleton" style="height: 12rem"></span>
+    }
+  </div>
+} @else {
+  <div class="colunas">
+    <section class="coluna">
+      <h2>Em atendimento <span class="contador">{{ emAtendimento().length }}</span></h2>
+      @for (c of emAtendimento(); track c.id) {
+        <article class="card pessoa pessoa--atendendo" animate.enter="item-entra" animate.leave="item-sai">
+          <div class="pessoa__info">
+            <strong>{{ c.paciente }}</strong>
+            <span>{{ c.profissional }} · chamado às {{ c.chamadoEm?.slice(11, 16) }}</span>
+          </div>
+          <div class="pessoa__acoes">
+            @if (podeChamar(c)) {
+              <button class="btn btn--fantasma" type="button" [disabled]="ocupado() === c.id" (click)="chamar(c)">Chamar de novo</button>
+            }
+            @if (podeFinalizar(c)) {
+              <button class="btn btn--cheio" type="button" (click)="atendendo.set(c)">Atender</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="vazio-coluna">Ninguém em atendimento.</p>
+      }
+    </section>
+
+    <section class="coluna">
+      <h2>Aguardando <span class="contador">{{ aguardando().length }}</span></h2>
+      @for (c of aguardando(); track c.id) {
+        <article class="card pessoa" animate.enter="item-entra" animate.leave="item-sai">
+          <div class="pessoa__info">
+            <strong>{{ c.paciente }}</strong>
+            <span>{{ c.hora }} · {{ c.profissional }}</span>
+            <span class="espera" [class.espera--longa]="minutosEsperando(c) >= 20">
+              aguardando há {{ minutosEsperando(c) }} min
+            </span>
+          </div>
+          @if (podeChamar(c)) {
+            <button class="btn btn--cheio" type="button" [disabled]="ocupado() === c.id" (click)="chamar(c)">Chamar</button>
+          }
+        </article>
+      } @empty {
+        <p class="vazio-coluna">Ninguém aguardando.</p>
+      }
+    </section>
+
+    <section class="coluna">
+      <h2>Ainda não chegaram <span class="contador">{{ aChegar().length }}</span></h2>
+      @for (c of aChegar(); track c.id) {
+        <article class="card pessoa pessoa--leve" animate.enter="item-entra" animate.leave="item-sai">
+          <div class="pessoa__info">
+            <strong>{{ c.paciente }}</strong>
+            <span>{{ c.hora }} · {{ c.profissional }} · {{ c.convenio }}</span>
+          </div>
+          @if (auth.podeAgendar()) {
+            <button class="btn btn--fantasma" type="button" [disabled]="ocupado() === c.id" (click)="checkin(c)">Check-in</button>
+          }
+        </article>
+      } @empty {
+        <p class="vazio-coluna">Todos os pacientes de hoje já chegaram.</p>
+      }
+    </section>
+  </div>
+}
+
+<app-atender [consulta]="atendendo()" (fechar)="atendendo.set(null)" (finalizado)="aoFinalizar()" />

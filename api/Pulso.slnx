@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Pulso.Api/Pulso.Api.csproj" />
+  <Project Path="Pulso.Tests/Pulso.Tests.csproj" />
+</Solution>

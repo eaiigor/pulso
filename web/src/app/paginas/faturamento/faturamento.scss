@@ -1,0 +1,54 @@
+.resumo {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 1.1rem;
+  text-align: right;
+
+  span { color: var(--muted); font-size: 0.82rem; }
+  strong { font-family: var(--font-display); font-size: 1.3rem; color: var(--accent); }
+}
+
+.tabela { overflow: hidden; }
+
+.linha {
+  display: grid;
+  // Larguras fixas: cada linha é um grid separado, então nada pode depender do conteúdo.
+  grid-template-columns: 3.5rem 7rem minmax(0, 2fr) minmax(0, 1fr) 6.5rem 10.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+
+  &:last-child { border-bottom: 0; }
+
+  &--titulo {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+.numero { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.paciente { display: grid; font-weight: 500; small { color: var(--muted); font-weight: 400; font-size: 0.8rem; } }
+.valor { font-variant-numeric: tabular-nums; }
+.acoes { display: flex; gap: 0.35rem; justify-content: flex-end; }
+
+.xml {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+@media (max-width: 760px) {
+  .linha--titulo { display: none; }
+  .linha { grid-template-columns: auto 1fr auto; gap: 0.3rem 0.8rem; }
+  .linha > span:nth-child(2), .linha > span:nth-child(4) { display: none; }
+  .acoes { grid-column: 1 / -1; justify-content: flex-start; }
+}

@@ -1,0 +1,122 @@
+.entrar {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100dvh;
+}
+
+.apresentacao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 3rem clamp(1.5rem, 5vw, 4rem);
+  background: var(--surface-2);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  overflow: hidden;
+}
+
+.apresentacao__marca {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+
+  app-logo { width: 2.5rem; height: 2.5rem; }
+}
+
+.apresentacao__frase {
+  max-width: 26rem;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+
+.apresentacao__ecg {
+  width: 100%;
+  height: 5rem;
+
+  path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: desenhar 1.6s var(--ease) 0.2s forwards;
+  }
+}
+
+@keyframes desenhar {
+  to { stroke-dashoffset: 0; }
+}
+
+.formulario {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+}
+
+.cartao {
+  width: min(100%, 24rem);
+  padding: 2rem;
+  animation: subir var(--dur) var(--ease) both;
+
+  h1 { font-size: 1.6rem; }
+  form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+}
+
+.subtitulo { margin-top: 0.35rem; color: var(--muted); font-size: 0.95rem; }
+
+.aviso {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.88rem;
+  animation: subir var(--dur) var(--ease) both;
+}
+
+.aviso--erro { background: var(--danger-soft); color: var(--danger); }
+
+.aviso__ponto {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  50% { opacity: 0.3; }
+}
+
+.erro { color: var(--danger); font-size: 0.88rem; }
+
+.demos {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.demos__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+
+@media (max-width: 860px) {
+  .entrar { grid-template-columns: 1fr; }
+  .apresentacao { padding: 2rem 1.25rem 1rem; gap: 0.75rem; }
+  .apresentacao__marca { font-size: 1.6rem; }
+  .apresentacao__frase { font-size: 1rem; }
+  .apresentacao__ecg { height: 3rem; }
+}

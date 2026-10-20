@@ -1,0 +1,442 @@
+/* ==========================================================================
+   Pulso · estilos globais
+   Cores, fontes, movimento e os poucos componentes usados em todas as telas.
+   ========================================================================== */
+
+:root {
+  --font-display: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Tema claro (suave, sem branco puro) */
+  --bg: #eef3f2;
+  --surface: #f8fbfa;
+  --surface-2: #e4ecea;
+  --ink: #10302c;
+  --muted: #5d716d;
+  --line: #d3dfdc;
+  --grid: rgba(12, 129, 114, 0.07);
+  --accent: #0c8172;
+  --accent-ink: #f5f9f8;
+  --accent-soft: rgba(12, 129, 114, 0.1);
+  --danger: #b42318;
+  --danger-soft: rgba(180, 35, 24, 0.08);
+  --shadow: 0 1px 2px rgba(16, 48, 44, 0.05), 0 8px 24px -12px rgba(16, 48, 44, 0.12);
+
+  --radius: 0.75rem;
+  --radius-lg: 1.1rem;
+
+  /* Movimento: rápido e com uma curva só (ver plano, seção Movimento) */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-rapida: 150ms;
+  --dur: 220ms;
+
+  color-scheme: light;
+}
+
+:root.tema-escuro {
+  --bg: #0b1517;
+  --surface: #11201f;
+  --surface-2: #0e1b1c;
+  --ink: #e6f2ef;
+  --muted: #8fa8a3;
+  --line: #1f3331;
+  --grid: rgba(56, 214, 176, 0.06);
+  --accent: #38d6b0;
+  --accent-ink: #062320;
+  --accent-soft: rgba(56, 214, 176, 0.12);
+  --danger: #ff8a7a;
+  --danger-soft: rgba(255, 138, 122, 0.1);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+a { color: var(--accent); }
+
+button,
+input { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Componentes ---------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease),
+    border-color var(--dur-rapida) var(--ease), opacity var(--dur-rapida) var(--ease);
+
+  &:active:not(:disabled) { transform: scale(0.97); }
+  &:disabled { opacity: 0.6; cursor: progress; }
+}
+
+.btn--cheio {
+  background: var(--accent);
+  color: var(--accent-ink);
+
+  &:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+}
+
+.btn--fantasma {
+  background: transparent;
+  border-color: var(--line);
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+
+  &:hover { border-color: var(--accent); color: var(--accent); }
+}
+
+.btn-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease);
+
+  &:hover { color: var(--ink); background: var(--accent-soft); }
+
+  svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+}
+
+.chip {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color var(--dur-rapida) var(--ease), color var(--dur-rapida) var(--ease),
+    transform var(--dur-rapida) var(--ease);
+
+  &:hover { border-color: var(--accent); color: var(--accent); }
+  &:active { transform: scale(0.96); }
+  &--ativo { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+}
+
+/* Status da consulta (agenda e atendimento) */
+.status {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--Chegou { background: rgba(217, 140, 30, 0.14); color: #b26a00; }
+  &--EmAtendimento { background: var(--accent); color: var(--accent-ink); }
+  &--Atendido { background: var(--surface-2); color: var(--muted); }
+}
+
+:root.tema-escuro .status--Chegou { color: #f0b45a; }
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+
+  input {
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg);
+    font-weight: 400;
+    transition: border-color var(--dur-rapida) var(--ease), box-shadow var(--dur-rapida) var(--ease);
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+  }
+}
+
+.campo select,
+.campo textarea {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  resize: vertical;
+
+  &:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+}
+
+.campo--largo { grid-column: 1 / -1; }
+
+.formulario-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  border: 0;
+
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+
+.btn--perigo {
+  background: var(--danger);
+  color: #fff;
+}
+
+.etiqueta {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.texto-apagado { color: var(--muted); }
+.erro { color: var(--danger); font-size: 0.88rem; margin-top: 0.75rem; }
+.erro-carga { padding: 1rem; border-radius: var(--radius); background: var(--danger-soft); color: var(--danger); }
+
+.cabecalho-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+}
+
+.vazio-pagina {
+  display: grid;
+  gap: 0.3rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+
+  small { color: var(--muted); }
+}
+
+/* ---------- Janela (modal com <dialog>) ---------- */
+
+.janela {
+  margin: auto;
+  width: min(100% - 2rem, 34rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease),
+    overlay var(--dur) allow-discrete, display var(--dur) allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    transform: none;
+
+    @starting-style { opacity: 0; transform: translateY(8px) scale(0.98); }
+  }
+
+  &::backdrop {
+    background: rgba(5, 15, 14, 0);
+    transition: background-color var(--dur) var(--ease), overlay var(--dur) allow-discrete, display var(--dur) allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background: rgba(5, 15, 14, 0.45);
+
+    @starting-style { background: rgba(5, 15, 14, 0); }
+  }
+}
+
+.janela__caixa { display: grid; gap: 1rem; padding: 1.4rem; }
+.janela__topo { display: flex; align-items: center; justify-content: space-between; h2 { font-size: 1.15rem; } }
+.janela__acoes { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 0.5rem; }
+
+.escolhido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+
+  div { display: grid; gap: 0.1rem; }
+  span { font-size: 0.85rem; }
+}
+
+.resultados { display: grid; gap: 0.35rem; min-height: 3rem; }
+
+.resultado {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease);
+
+  &:hover { border-color: var(--accent); background: var(--accent-soft); }
+}
+
+.detalhes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+
+  div { display: grid; gap: 0.15rem; }
+  dt { font-size: 0.78rem; color: var(--muted); }
+  dd { font-weight: 500; }
+}
+
+.detalhes__largo { grid-column: 1 / -1; }
+
+.bloco-acao {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+
+  &--perigo { background: var(--danger-soft); }
+  > .btn { justify-self: start; }
+}
+
+.horarios-livres { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* ---------- Avisos (toasts) ---------- */
+
+.avisos {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.aviso-toast {
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+
+  &--erro { background: var(--danger); color: #fff; }
+}
+
+/* Classes usadas com animate.enter / animate.leave do Angular */
+.item-entra { animation: subir var(--dur) var(--ease); }
+.item-sai { animation: sumir var(--dur-rapida) var(--ease) forwards; }
+
+@keyframes sumir { to { opacity: 0; transform: scale(0.98); } }
+.toast-entra { animation: toast-entra var(--dur) var(--ease); }
+.toast-sai { animation: toast-sai var(--dur-rapida) var(--ease) forwards; }
+
+@keyframes toast-entra { from { opacity: 0; transform: translateY(10px); } }
+@keyframes toast-sai { to { opacity: 0; transform: translateX(12px); } }
+
+/* Lugar reservado enquanto o conteúdo carrega */
+.skeleton {
+  display: block;
+  border-radius: 0.4rem;
+  background: var(--surface-2);
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  50% { opacity: 0.5; }
+}
+
+/* Entrada padrão de blocos: fade com deslize de poucos pixels */
+@keyframes subir {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* ---------- Troca de tela (View Transitions do navegador) ---------- */
+
+::view-transition-old(root) { animation: var(--dur-rapida) var(--ease) both sair-tela; }
+::view-transition-new(root) { animation: var(--dur) var(--ease) both entrar-tela; }
+
+@keyframes sair-tela { to { opacity: 0; } }
+@keyframes entrar-tela { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------- Reduzir movimento: tudo vira troca instantânea ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
