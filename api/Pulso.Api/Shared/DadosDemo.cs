@@ -142,14 +142,21 @@ public static class DadosDemo
         // Hoje: o dia inteiro, em horários alternados (um sim, um não), mesmo os que já passaram.
         // Dos que já passaram, os dois últimos estão na fila esperando e os anteriores já foram atendidos.
         // Assim quem abre a demo a qualquer hora vê agenda, fila e atendimentos.
-        if (!await TemConsultaNoDiaAsync(db, clinica, hoje))
+        // O dia só é pulado se já começou (alguém atendido ou na fila): as consultas que ficaram marcadas
+        // na véspera não contam, e as que caem num desses horários são aproveitadas em vez de duplicadas.
+        var (inicioHoje, fimHoje) = LimitesDoDia(clinica, hoje);
+        var doDia = await db.Agendamentos.Where(a => a.Inicio >= inicioHoje && a.Inicio < fimHoje).ToListAsync();
+        if (!doDia.Any(a => a.Status != StatusAgendamento.Marcado && a.Status != StatusAgendamento.Cancelado))
         {
             var horarios = clinica.Horarios(hoje).Where((_, n) => n % 2 == 0).ToList();
             var passados = horarios.Count(h => h <= agora);
             for (var n = 0; n < horarios.Count; n++)
             {
-                var consulta = NovaConsulta(pacientes[n % pacientes.Count], profissionais[n % profissionais.Count], horarios[n], agora);
                 var naFila = n < passados && n >= passados - 2;
+                var inicio = horarios[n].ToUniversalTime();
+                var noHorario = doDia.Where(a => a.Inicio == inicio && a.Status == StatusAgendamento.Marcado).ToList();
+                var existente = (naFila ? noHorario.FirstOrDefault(a => a.ProfissionalId == comLogin) : null) ?? noHorario.FirstOrDefault();
+                var consulta = existente ?? NovaConsulta(pacientes[n % pacientes.Count], profissionais[n % profissionais.Count], horarios[n], agora);
                 if (naFila)
                 {
                     if (comLogin != Guid.Empty) consulta.ProfissionalId = comLogin;
@@ -165,7 +172,7 @@ public static class DadosDemo
                     consulta.Anotacao = "Consulta de rotina. Paciente sem queixas, orientado a retornar em 6 meses.";
                     atendidosHoje.Add(consulta);
                 }
-                db.Agendamentos.Add(consulta);
+                if (existente is null) db.Agendamentos.Add(consulta);
             }
         }
 
@@ -197,10 +204,13 @@ public static class DadosDemo
 
     private static Task<bool> TemConsultaNoDiaAsync(PulsoDbContext db, Clinica clinica, DateOnly dia)
     {
-        var inicio = clinica.NoFuso(dia, TimeOnly.MinValue).ToUniversalTime();
-        var fim = clinica.NoFuso(dia.AddDays(1), TimeOnly.MinValue).ToUniversalTime();
+        var (inicio, fim) = LimitesDoDia(clinica, dia);
         return db.Agendamentos.AnyAsync(a => a.Inicio >= inicio && a.Inicio < fim);
     }
+
+    /// <summary>Começo e fim do dia no fuso da clínica, em UTC (o Postgres só aceita UTC).</summary>
+    private static (DateTimeOffset Inicio, DateTimeOffset Fim) LimitesDoDia(Clinica clinica, DateOnly dia) =>
+        (clinica.NoFuso(dia, TimeOnly.MinValue).ToUniversalTime(), clinica.NoFuso(dia.AddDays(1), TimeOnly.MinValue).ToUniversalTime());
 
     private static Agendamento NovaConsulta(Guid paciente, Guid profissional, DateTimeOffset inicio, DateTimeOffset agora) => new()
     {
