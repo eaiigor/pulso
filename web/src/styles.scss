@@ -72,6 +72,9 @@ body {
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
+h1, h2, h3 { text-wrap: balance; }
+p, small, li { text-wrap: pretty; }
+
 h1,
 h2,
 h3 {
@@ -169,7 +172,7 @@ input { font: inherit; color: inherit; }
 
   &:hover { border-color: var(--accent); color: var(--accent); }
   &:active { transform: scale(0.96); }
-  &--ativo { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  &--ativo { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 }
 
 /* Status da consulta (agenda e atendimento) */
@@ -348,7 +351,7 @@ input { font: inherit; color: inherit; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
 
-  div { display: grid; gap: 0.15rem; }
+  div { display: grid; align-content: start; gap: 0.15rem; }
   dt { font-size: 0.78rem; color: var(--muted); }
   dd { font-weight: 500; }
 }
