@@ -19,6 +19,9 @@ public class PulsoApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string SenhaDemo = "Teste@demo1";
     public static readonly DateTimeOffset Agora = new(2030, 3, 4, 9, 5, 0, TimeSpan.FromHours(-3));
 
+    /// <summary>Momento em que o relógio da API fica parado. Uma fábrica filha pode trocar.</summary>
+    protected virtual DateTimeOffset Relogio => Agora;
+
     private readonly PostgreSqlContainer _banco = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -29,7 +32,7 @@ public class PulsoApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<TimeProvider>();
             // O relógio real devolve sempre UTC; o falso precisa fazer o mesmo.
-            services.AddSingleton<TimeProvider>(new FakeTimeProvider(Agora.ToUniversalTime()));
+            services.AddSingleton<TimeProvider>(new FakeTimeProvider(Relogio.ToUniversalTime()));
         });
     }
 

@@ -149,8 +149,8 @@ public static class DadosDemo
                 else if (n < passados)
                 {
                     consulta.Status = StatusAgendamento.Atendido;
-                    consulta.ChegouEm = horarios[n].AddMinutes(-10);
-                    consulta.AtendidoEm = horarios[n].AddMinutes(clinica.MinutosPorConsulta);
+                    consulta.ChegouEm = horarios[n].AddMinutes(-10).ToUniversalTime();
+                    consulta.AtendidoEm = horarios[n].AddMinutes(clinica.MinutosPorConsulta).ToUniversalTime();
                     consulta.Anotacao = "Consulta de rotina. Paciente sem queixas, orientado a retornar em 6 meses.";
                 }
                 db.Agendamentos.Add(consulta);
