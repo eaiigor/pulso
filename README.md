@@ -4,6 +4,16 @@ Sistema de gestão para clínicas, do agendamento à guia TISS.
 
 > Projeto pessoal, feito do zero, com dados 100% fictícios.
 
+**Demo:** https://pulso.igorlima.dev. Na tela de login, é só clicar em **Recepção**, **Profissional** ou **Administração**.
+
+O servidor da demo é gratuito e dorme quando ninguém usa. Se for o primeiro acesso em um tempo, a tela avisa e ele leva até um minuto para acordar.
+
+![Tela inicial do Pulso, com a agenda de hoje e a fila de atendimento](docs/imagens/inicio.png)
+
+## Por que eu fiz
+
+Trabalho com sistemas de gestão para a área da saúde e quis ver como eu montaria um sozinho, do zero e em escala bem menor: só o caminho de uma consulta, da agenda até a guia do convênio. Tudo aqui foi escrito do zero com base em regras públicas, como o padrão TISS da ANS. Não tem código, telas nem dados de nenhuma empresa.
+
 ## Fluxo principal
 
 Paciente agenda → chega e faz check-in → é chamado no painel → é atendido → a guia TISS é gerada.
