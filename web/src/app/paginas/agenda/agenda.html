@@ -16,66 +16,152 @@
   </div>
 </section>
 
-<div class="profissionais" role="tablist" aria-label="Profissional">
-  @for (p of profissionais(); track p.id) {
+<div class="barra">
+  <div class="profissionais" role="group" aria-label="Filtrar por profissional">
     <button
-      class="profissional"
+      class="profissional profissional--todos"
       type="button"
-      role="tab"
-      [attr.aria-selected]="p.id === profissionalId()"
-      [class.profissional--ativo]="p.id === profissionalId()"
-      (click)="escolherProfissional(p.id)"
+      [attr.aria-pressed]="profissionalId() === todos"
+      [class.profissional--ativo]="profissionalId() === todos"
+      (click)="escolherProfissional(todos)"
     >
-      <span class="profissional__nome">{{ p.nome }}</span>
-      <span class="profissional__esp">{{ p.especialidade }}</span>
+      <span class="profissional__nome">Todos</span>
+      <span class="profissional__esp">{{ profissionais().length }} profissionais</span>
     </button>
-  }
+    @for (p of profissionais(); track p.id) {
+      <button
+        class="profissional"
+        type="button"
+        [attr.aria-pressed]="p.id === profissionalId()"
+        [class.profissional--ativo]="p.id === profissionalId()"
+        (click)="escolherProfissional(p.id)"
+      >
+        <span class="profissional__nome">{{ p.nome }}</span>
+        <span class="profissional__esp">{{ p.especialidade }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="modo" role="group" aria-label="Como ver a agenda">
+    <button class="chip" type="button" [class.chip--ativo]="modo() === 'agenda'" [attr.aria-pressed]="modo() === 'agenda'" (click)="trocarModo('agenda')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+      Agenda
+    </button>
+    <button class="chip" type="button" [class.chip--ativo]="modo() === 'cards'" [attr.aria-pressed]="modo() === 'cards'" (click)="trocarModo('cards')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+      Cards
+    </button>
+  </div>
 </div>
 
 @if (erro()) {
   <p class="erro-carga">{{ erro() }}</p>
-} @else if (horarios().length === 0) {
+} @else if (colunas().length === 0) {
   <div class="grade">
     @for (n of [1, 2, 3, 4, 5, 6]; track n) {
       <span class="skeleton" style="height: 3.4rem"></span>
     }
   </div>
-} @else {
-  <div class="grade" [class.grade--carregando]="carregando()">
-    @for (h of visiveis(); track h.inicio) {
-      @if (h.agendamento; as a) {
-        <button class="horario horario--ocupado" type="button" animate.enter="item-entra" (click)="clicarHorario(h)">
-          <span class="horario__hora">{{ h.hora }}</span>
-          <span class="horario__paciente">{{ a.paciente }}</span>
-          @if (a.status === 'Marcado') {
-            <span class="etiqueta">{{ a.convenio }}</span>
-          } @else {
-            <span class="status status--{{ a.status }}">{{ nomesStatus[a.status] }}</span>
+} @else if (modo() === 'agenda') {
+  <!-- Visão de agenda: o dia numa linha do tempo, uma coluna por profissional, com a marca de "agora" -->
+  <div class="card dia" [class.grade--carregando]="carregando()">
+    <div class="dia__rolagem">
+      <div class="dia__conteudo" [class.dia__conteudo--varias]="colunas().length > 1" [style.--colunas]="colunas().length">
+        @if (colunas().length > 1) {
+          <div class="dia__cabecalho">
+            <span></span>
+            @for (c of colunas(); track c.profissional.id) {
+              <div class="coluna-nome">
+                <strong>{{ c.profissional.nome }}</strong>
+                <span>{{ c.profissional.especialidade }}</span>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="linha-tempo">
+          @for (linha of linhas(); track linha.inicio; let i = $index) {
+            <div class="faixa" [class.faixa--hora]="linha.hora.endsWith(':00')">
+              <span class="faixa__hora">{{ linha.hora.endsWith(':00') ? linha.hora : '' }}</span>
+              @for (c of colunas(); track c.profissional.id) {
+                @let h = c.horarios[i];
+                @if (h.agendamento; as a) {
+                  <button class="evento evento--{{ a.status }}" type="button" animate.enter="item-entra" (click)="clicarHorario(h, c.profissional.id)">
+                    <span class="evento__hora">{{ h.hora }} – {{ fimDe(h) }}</span>
+                    <span class="evento__paciente">{{ a.paciente }}</span>
+                    <span class="evento__convenio">{{ a.convenio }}</span>
+                    @if (a.status !== 'Marcado') {
+                      <span class="status status--{{ a.status }}">{{ nomesStatus[a.status] }}</span>
+                    }
+                  </button>
+                } @else if (!h.passou && auth.podeAgendar()) {
+                  <button
+                    class="vago"
+                    type="button"
+                    (click)="clicarHorario(h, c.profissional.id)"
+                    [attr.aria-label]="'Marcar consulta às ' + h.hora + ' com ' + c.profissional.nome"
+                  >
+                    <span class="vago__livre">Livre</span>
+                    <span class="vago__marcar">+ Marcar às {{ h.hora }}</span>
+                  </button>
+                } @else if (!h.passou) {
+                  <span class="vago vago--leitura"><span class="vago__livre">Livre</span></span>
+                } @else {
+                  <span class="vago vago--fechado" aria-hidden="true"></span>
+                }
+              }
+            </div>
           }
-        </button>
-      } @else {
-        <button
-          class="horario"
-          type="button"
-          [class.horario--passou]="h.passou"
-          [disabled]="h.passou || !auth.podeAgendar()"
-          (click)="clicarHorario(h)"
-        >
-          <span class="horario__hora">{{ h.hora }}</span>
-          <span class="horario__livre">{{ h.passou ? '—' : 'Livre' }}</span>
-          @if (!h.passou && auth.podeAgendar()) {
-            <span class="horario__marcar">+ Marcar</span>
+          @if (posicaoAgora(); as topo) {
+            <div class="agora" [style.top.%]="topo" aria-hidden="true"><span>{{ horaAgora() }}</span></div>
           }
-        </button>
-      }
-    } @empty {
-      <div class="card vazio-pagina">
-        <p>O expediente deste dia já terminou.</p>
-        <small>Use as setas para ver os próximos dias.</small>
+        </div>
       </div>
-    }
+    </div>
   </div>
+} @else {
+  @for (c of colunas(); track c.profissional.id) {
+    @if (colunas().length > 1) {
+      <h2 class="grupo-titulo">
+        {{ c.profissional.nome }} <span>{{ c.profissional.especialidade }}</span>
+      </h2>
+    }
+    <div class="grade" [class.grade--carregando]="carregando()">
+      @for (h of visiveis(c.horarios); track h.inicio) {
+        @if (h.agendamento; as a) {
+          <button class="horario horario--ocupado" type="button" animate.enter="item-entra" (click)="clicarHorario(h, c.profissional.id)">
+            <span class="horario__hora">{{ h.hora }}</span>
+            <span class="horario__paciente">{{ a.paciente }}</span>
+            @if (a.status === 'Marcado') {
+              <span class="etiqueta">{{ a.convenio }}</span>
+            } @else {
+              <span class="status status--{{ a.status }}">{{ nomesStatus[a.status] }}</span>
+            }
+          </button>
+        } @else {
+          <button
+            class="horario"
+            type="button"
+            [class.horario--passou]="h.passou"
+            [disabled]="h.passou || !auth.podeAgendar()"
+            (click)="clicarHorario(h, c.profissional.id)"
+          >
+            <span class="horario__hora">{{ h.hora }}</span>
+            <span class="horario__livre">{{ h.passou ? '—' : 'Livre' }}</span>
+            @if (!h.passou && auth.podeAgendar()) {
+              <span class="horario__marcar">+ Marcar</span>
+            }
+          </button>
+        }
+      } @empty {
+        <div class="card vazio-pagina">
+          <p>O expediente deste dia já terminou.</p>
+          <small>Use as setas para ver os próximos dias.</small>
+        </div>
+      }
+    </div>
+  }
 }
 
-<app-marcar-consulta [horario]="marcarEm()" [profissionalId]="profissionalId()" (fechar)="marcarEm.set(null)" (marcada)="aoMudarAgenda()" />
+<app-marcar-consulta [horario]="marcarEm()" [profissionalId]="marcarCom()" (fechar)="marcarEm.set(null)" (marcada)="aoMudarAgenda()" />
 <app-consulta-detalhe [consulta]="consultaAberta()" (fechar)="consultaAberta.set(null)" (alterada)="aoMudarAgenda()" />

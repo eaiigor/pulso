@@ -2,6 +2,7 @@
 
 .navegacao-dia {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
 
@@ -9,6 +10,7 @@
 }
 
 .seletor-data {
+  min-width: 0;
   margin-left: 0.4rem;
   padding: 0.45rem 0.7rem;
   border: 1px solid var(--line);
@@ -17,10 +19,35 @@
   font-size: 0.9rem;
 }
 
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.modo {
+  display: flex;
+  gap: 0.4rem;
+
+  .chip { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
 .profissionais {
   display: flex;
   gap: 0.6rem;
-  margin-bottom: 1.25rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -42,11 +69,19 @@
 }
 
 .profissional__nome { font-weight: 600; font-size: 0.92rem; }
+
+.grupo-titulo {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1rem;
+
+  &:first-of-type { margin-top: 0; }
+  span { margin-left: 0.4rem; color: var(--muted); font-size: 0.82rem; font-weight: 400; }
+}
 .profissional__esp { color: var(--muted); font-size: 0.78rem; }
 
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: 0.5rem;
   transition: opacity var(--dur) var(--ease);
 
@@ -93,4 +128,173 @@
 
   .horario:hover &,
   .horario:focus-visible & { opacity: 1; }
+}
+
+/* ---------- Visão de agenda (linha do tempo) ---------- */
+
+.dia {
+  padding: 1rem 1.25rem;
+  transition: opacity var(--dur) var(--ease);
+}
+
+/* Com muitos profissionais, as colunas rolam de lado em vez de espremer */
+.dia__rolagem { overflow-x: auto; }
+
+.dia__conteudo {
+  --colunas: 1;
+  min-width: calc(3.5rem + var(--colunas) * 13rem);
+}
+
+.dia__cabecalho {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--colunas), minmax(0, 1fr));
+  gap: 0.6rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.coluna-nome {
+  display: grid;
+  gap: 0.05rem;
+
+  strong { font-size: 0.92rem; }
+  span { color: var(--muted); font-size: 0.78rem; }
+}
+
+.linha-tempo {
+  position: relative;
+}
+
+.faixa {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--colunas), minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: stretch;
+  height: 3.6rem;
+  border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+
+  &--hora { border-top: 1px solid var(--line); }
+  &:first-child { border-top: 0; }
+}
+
+.faixa__hora {
+  position: relative;
+  top: -0.6rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+
+  .faixa:first-child & { top: 0; }
+}
+
+.evento {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.3rem 0;
+  padding: 0 0.9rem;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-rapida) var(--ease), box-shadow var(--dur-rapida) var(--ease);
+
+  &:hover { transform: translateX(2px); box-shadow: var(--shadow); }
+  &:active { transform: scale(0.99); }
+
+  &--Chegou { border-left-color: #d98c1e; background: rgba(217, 140, 30, 0.1); }
+  &--EmAtendimento { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  &--Atendido { border-left-color: var(--line); background: var(--surface-2); color: var(--muted); }
+}
+
+.evento__hora { font-size: 0.78rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.evento--Atendido .evento__hora { color: var(--muted); }
+.evento__paciente { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evento__convenio { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+
+.vago {
+  margin: 0.3rem 0;
+  padding: 0 0.9rem;
+  border: 1px dashed transparent;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-rapida) var(--ease), background-color var(--dur-rapida) var(--ease);
+
+  display: flex;
+  align-items: center;
+
+  .vago__livre { color: var(--muted); font-weight: 400; opacity: 0.7; }
+  .vago__marcar { display: none; }
+
+  &:not(.vago--fechado):hover,
+  &:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    .vago__livre { display: none; }
+    .vago__marcar { display: inline; }
+  }
+
+  &--leitura { cursor: default; }
+
+  &--fechado {
+    cursor: default;
+    background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--line) 45%, transparent) 6px 7px);
+    opacity: 0.6;
+  }
+}
+
+/* Linha vermelha de "agora", como nas agendas de celular */
+.agora {
+  position: absolute;
+  left: 3.5rem;
+  right: 0;
+  height: 0;
+  border-top: 2px solid #e0533d;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #e0533d;
+  }
+
+  span {
+    position: absolute;
+    left: -3.5rem;
+    top: -0.55rem;
+    width: 3rem;
+    color: #e0533d;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Com duas ou mais colunas o bloco fica estreito: hora em cima, paciente embaixo */
+.dia__conteudo--varias {
+  .evento { grid-template-columns: 1fr auto; row-gap: 0; padding: 0.3rem 0.7rem; }
+  .evento__hora { grid-column: 1 / -1; }
+  .evento__convenio { display: none; }
+}
+
+@media (max-width: 640px) {
+  .dia { padding: 0.75rem; }
+  .evento { grid-template-columns: 1fr auto; row-gap: 0; padding: 0.35rem 0.7rem; }
+  .evento__hora { grid-column: 1 / -1; }
+  .evento__convenio { display: none; }
 }
