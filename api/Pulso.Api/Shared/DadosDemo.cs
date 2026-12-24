@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pulso.Api.Agenda;
+using Pulso.Api.Faturamento;
 using Pulso.Api.Pacientes;
 using Pulso.Api.Profissionais;
 
@@ -39,7 +40,8 @@ public static class DadosDemo
 
         var db = services.GetRequiredService<PulsoDbContext>();
         await CriarCadastrosAsync(db, services.GetRequiredService<UserManager<Usuario>>());
-        await CriarConsultasAsync(db, services.GetRequiredService<IOptions<Clinica>>().Value, services.GetRequiredService<TimeProvider>());
+        await CriarConsultasAsync(db, services.GetRequiredService<IOptions<Clinica>>().Value, services.GetRequiredService<TimeProvider>(),
+            services.GetRequiredService<FaturamentoService>());
     }
 
     private static async Task CriarUsuariosAsync(IServiceProvider services, string senha)
@@ -123,12 +125,19 @@ public static class DadosDemo
     /// Garante consultas hoje e amanhã. Roda a cada subida da API (no Render grátis ela sobe de novo
     /// sempre que acorda), então cada dia novo ganha a sua agenda: a demo nunca abre vazia.
     /// </summary>
-    private static async Task CriarConsultasAsync(PulsoDbContext db, Clinica clinica, TimeProvider relogio)
+    private static async Task CriarConsultasAsync(PulsoDbContext db, Clinica clinica, TimeProvider relogio, FaturamentoService faturamento)
     {
         var hoje = clinica.Hoje(relogio);
         var agora = relogio.GetUtcNow();
         var pacientes = await db.Pacientes.OrderBy(p => p.Nome).Select(p => p.Id).ToListAsync();
         var profissionais = await db.Profissionais.OrderBy(p => p.Nome).Select(p => p.Id).ToListAsync();
+
+        // Quem está na fila é do profissional que tem login e de convênio: assim, entrando como Profissional,
+        // dá para chamar, finalizar e ver a guia TISS sair a qualquer hora.
+        var comLogin = await db.Profissionais.Where(p => p.UsuarioId != null).Select(p => p.Id).FirstOrDefaultAsync();
+        var deConvenio = await db.Pacientes.Where(p => p.Convenio.RegistroAns != null && p.Carteirinha != null)
+            .OrderBy(p => p.Nome).Select(p => p.Id).ToListAsync();
+        var atendidosHoje = new List<Agendamento>();
 
         // Hoje: o dia inteiro, em horários alternados (um sim, um não), mesmo os que já passaram.
         // Dos que já passaram, os dois últimos estão na fila esperando e os anteriores já foram atendidos.
@@ -143,6 +152,8 @@ public static class DadosDemo
                 var naFila = n < passados && n >= passados - 2;
                 if (naFila)
                 {
+                    if (comLogin != Guid.Empty) consulta.ProfissionalId = comLogin;
+                    if (deConvenio.Count > 0) consulta.PacienteId = deConvenio[(passados - n - 1) % deConvenio.Count];
                     consulta.Status = StatusAgendamento.Chegou;
                     consulta.ChegouEm = agora.AddMinutes(-10 * (passados - n));   // chegaram há 10 e 20 minutos
                 }
@@ -152,6 +163,7 @@ public static class DadosDemo
                     consulta.ChegouEm = horarios[n].AddMinutes(-10).ToUniversalTime();
                     consulta.AtendidoEm = horarios[n].AddMinutes(clinica.MinutosPorConsulta).ToUniversalTime();
                     consulta.Anotacao = "Consulta de rotina. Paciente sem queixas, orientado a retornar em 6 meses.";
+                    atendidosHoje.Add(consulta);
                 }
                 db.Agendamentos.Add(consulta);
             }
@@ -167,6 +179,20 @@ public static class DadosDemo
         }
 
         await db.SaveChangesAsync();
+
+        // Atendidos de convênio geram guia, como no atendimento de verdade: o Faturamento já abre com guias.
+        foreach (var id in atendidosHoje.Select(a => a.Id))
+        {
+            var consulta = await db.Agendamentos
+                .Include(a => a.Paciente).ThenInclude(p => p.Convenio)
+                .Include(a => a.Profissional)
+                .FirstAsync(a => a.Id == id);
+            if (FaturamentoService.PendenciaParaGuia(consulta) is null && await faturamento.GerarAsync(consulta) is { } guia)
+            {
+                db.Guias.Add(guia);
+                await db.SaveChangesAsync();   // uma por vez: a guia seguinte vê esta consulta como já atendida
+            }
+        }
     }
 
     private static Task<bool> TemConsultaNoDiaAsync(PulsoDbContext db, Clinica clinica, DateOnly dia)
