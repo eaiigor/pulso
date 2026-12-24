@@ -45,11 +45,24 @@
 
       <div class="demos">
         <span>Acessos de demonstração</span>
-        <div class="demos__lista">
+        <div class="demos__lista" (mouseleave)="perfilEmFoco.set('')">
           @for (demo of demos; track demo.email) {
-            <button class="chip" type="button" (click)="usarDemo(demo.email)">{{ demo.perfil }}</button>
+            <button
+              class="chip"
+              type="button"
+              [class.chip--ativo]="email === demo.email"
+              [attr.aria-pressed]="email === demo.email"
+              [attr.aria-describedby]="'demo-explicacao'"
+              (mouseenter)="perfilEmFoco.set(demo.email)"
+              (focus)="perfilEmFoco.set(demo.email)"
+              (blur)="perfilEmFoco.set('')"
+              (click)="usarDemo(demo.email)"
+            >
+              {{ demo.perfil }}
+            </button>
           }
         </div>
+        <p id="demo-explicacao" class="demos__explicacao" aria-live="polite">{{ explicacao() }}</p>
       </div>
     </div>
   </section>

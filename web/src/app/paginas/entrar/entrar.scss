@@ -113,6 +113,18 @@
 
 .demos__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
 
+.demos__explicacao {
+  /* Altura de duas linhas: a caixa não pula quando a explicação muda */
+  min-height: calc(2.8em + 1.1rem);
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 @media (max-width: 860px) {
   .entrar { grid-template-columns: 1fr; }
   .apresentacao { padding: 2rem 1.25rem 1rem; gap: 0.75rem; }
