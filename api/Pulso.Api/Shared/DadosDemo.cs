@@ -120,37 +120,67 @@ public static class DadosDemo
     }
 
     /// <summary>
-    /// Se não houver consulta de hoje em diante, marca algumas para hoje e amanhã.
-    /// Assim a demo nunca abre com a agenda vazia.
+    /// Garante consultas hoje e amanhã. Roda a cada subida da API (no Render grátis ela sobe de novo
+    /// sempre que acorda), então cada dia novo ganha a sua agenda: a demo nunca abre vazia.
     /// </summary>
     private static async Task CriarConsultasAsync(PulsoDbContext db, Clinica clinica, TimeProvider relogio)
     {
         var hoje = clinica.Hoje(relogio);
-        var inicioDeHoje = clinica.NoFuso(hoje, TimeOnly.MinValue).ToUniversalTime();
-        if (await db.Agendamentos.AnyAsync(a => a.Inicio >= inicioDeHoje))
-            return;
-
+        var agora = relogio.GetUtcNow();
         var pacientes = await db.Pacientes.OrderBy(p => p.Nome).Select(p => p.Id).ToListAsync();
         var profissionais = await db.Profissionais.OrderBy(p => p.Nome).Select(p => p.Id).ToListAsync();
-        var agora = relogio.GetUtcNow();
 
-        // Pega horários alternados (um sim, um não) nos próximos dois dias, só os que ainda não passaram.
-        var horarios = new[] { hoje, hoje.AddDays(1) }
-            .SelectMany(dia => clinica.Horarios(dia).Where((_, n) => n % 2 == 0))
-            .Where(h => h > agora)
-            .Take(10)
-            .ToList();
-
-        for (var n = 0; n < horarios.Count; n++)
+        // Hoje: o dia inteiro, em horários alternados (um sim, um não), mesmo os que já passaram.
+        // Dos que já passaram, os dois últimos estão na fila esperando e os anteriores já foram atendidos.
+        // Assim quem abre a demo a qualquer hora vê agenda, fila e atendimentos.
+        if (!await TemConsultaNoDiaAsync(db, clinica, hoje))
         {
-            db.Agendamentos.Add(new Agendamento
+            var horarios = clinica.Horarios(hoje).Where((_, n) => n % 2 == 0).ToList();
+            var passados = horarios.Count(h => h <= agora);
+            for (var n = 0; n < horarios.Count; n++)
             {
-                PacienteId = pacientes[n % pacientes.Count],
-                ProfissionalId = profissionais[n % profissionais.Count],
-                Inicio = horarios[n].ToUniversalTime(),
-                CriadoEm = agora,
-            });
+                var consulta = NovaConsulta(pacientes[n % pacientes.Count], profissionais[n % profissionais.Count], horarios[n], agora);
+                var naFila = n < passados && n >= passados - 2;
+                if (naFila)
+                {
+                    consulta.Status = StatusAgendamento.Chegou;
+                    consulta.ChegouEm = agora.AddMinutes(-10 * (passados - n));   // chegaram há 10 e 20 minutos
+                }
+                else if (n < passados)
+                {
+                    consulta.Status = StatusAgendamento.Atendido;
+                    consulta.ChegouEm = horarios[n].AddMinutes(-10);
+                    consulta.AtendidoEm = horarios[n].AddMinutes(clinica.MinutosPorConsulta);
+                    consulta.Anotacao = "Consulta de rotina. Paciente sem queixas, orientado a retornar em 6 meses.";
+                }
+                db.Agendamentos.Add(consulta);
+            }
         }
+
+        // Amanhã: algumas consultas marcadas, para a agenda não acabar hoje.
+        var amanha = hoje.AddDays(1);
+        if (!await TemConsultaNoDiaAsync(db, clinica, amanha))
+        {
+            var horarios = clinica.Horarios(amanha).Where((_, n) => n % 2 == 0).Take(4).ToList();
+            for (var n = 0; n < horarios.Count; n++)
+                db.Agendamentos.Add(NovaConsulta(pacientes[(n + 3) % pacientes.Count], profissionais[n % profissionais.Count], horarios[n], agora));
+        }
+
         await db.SaveChangesAsync();
     }
+
+    private static Task<bool> TemConsultaNoDiaAsync(PulsoDbContext db, Clinica clinica, DateOnly dia)
+    {
+        var inicio = clinica.NoFuso(dia, TimeOnly.MinValue).ToUniversalTime();
+        var fim = clinica.NoFuso(dia.AddDays(1), TimeOnly.MinValue).ToUniversalTime();
+        return db.Agendamentos.AnyAsync(a => a.Inicio >= inicio && a.Inicio < fim);
+    }
+
+    private static Agendamento NovaConsulta(Guid paciente, Guid profissional, DateTimeOffset inicio, DateTimeOffset agora) => new()
+    {
+        PacienteId = paciente,
+        ProfissionalId = profissional,
+        Inicio = inicio.ToUniversalTime(),
+        CriadoEm = agora,
+    };
 }

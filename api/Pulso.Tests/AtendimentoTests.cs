@@ -9,11 +9,23 @@ using Pulso.Api.Atendimento;
 namespace Pulso.Tests;
 
 /// <summary>
-/// Relógio em 04/03/2030 09:05. Os dados de demonstração marcam consultas hoje a partir das 10:00,
-/// alternando entre os dois profissionais, e algumas amanhã.
+/// Relógio em 04/03/2030 09:05. Os dados de demonstração marcam hoje das 08:00 às 17:00 de hora em hora
+/// (as das 08:00 e 09:00 já na fila), alternando entre os dois profissionais, e algumas amanhã.
 /// </summary>
 public class AtendimentoTests(PulsoApiFactory api) : IClassFixture<PulsoApiFactory>
 {
+    [Fact]
+    public async Task Demo_abre_o_dia_com_pacientes_ja_esperando_na_fila()
+    {
+        var recepcao = await api.ClienteLogadoAsync("recepcao@pulso.demo");
+        var hoje = (await recepcao.GetFromJsonAsync<List<AgendamentoDto>>("/agenda/consultas?data=2030-03-04"))!;
+
+        // 08:00 e 09:00 já passaram às 09:05: os pacientes chegaram e esperam. Das 10:00 em diante, marcadas.
+        Assert.All(hoje.Where(c => c.Hora is "08:00" or "09:00"), c => Assert.NotNull(c.ChegouEm));
+        Assert.Equal(2, hoje.Count(c => c.Hora is "08:00" or "09:00"));
+        Assert.Contains(hoje, c => c.Hora == "17:00");
+    }
+
     [Fact]
     public async Task Check_in_de_consulta_de_hoje_coloca_o_paciente_na_fila()
     {
